@@ -45,8 +45,6 @@ services:
       QDRANT_COLLECTION: ${QDRANT_COLLECTION}
       QDRANT_API_KEY: ${QDRANT_API_KEY}
       REDIS_PASSWORD: ${REDIS_PASSWORD}
-      CHAT_USER: ${CHAT_USER:?defina no .env}
-      CHAT_PASSWORD: ${CHAT_PASSWORD:?defina no .env}
       INGESTAO_USER: ${INGESTAO_USER:?defina no .env}
       INGESTAO_PASSWORD: ${INGESTAO_PASSWORD:?defina no .env}
     volumes:

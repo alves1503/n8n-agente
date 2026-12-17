@@ -34,7 +34,6 @@ const segredos = [
   "MYSQL_PASSWORD",
   "QDRANT_API_KEY",
   "REDIS_PASSWORD",
-  "CHAT_PASSWORD",
   "INGESTAO_PASSWORD",
   "N8N_ENCRYPTION_KEY",
 ];
@@ -79,12 +78,6 @@ const credenciais = [
     "Agente IA - Qdrant",
     "qdrantApi",
     { qdrantUrl: "http://qdrant:6333", apiKey: e.QDRANT_API_KEY },
-  ],
-  [
-    "agIaLoginChat001",
-    "Agente IA - Login do Chat",
-    "httpBasicAuth",
-    { user: e.CHAT_USER, password: e.CHAT_PASSWORD },
   ],
   [
     "agIaLoginBase001",

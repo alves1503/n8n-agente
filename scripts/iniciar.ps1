@@ -25,4 +25,4 @@ if (-not (Test-Path .env)) {
 docker compose up -d
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 docker compose logs --no-log-prefix --tail 8 n8n-init
-Write-Host 'Usuários e senhas do chat e do envio de documentos: arquivo .env'
+Write-Host 'Usuário e senha do envio de documentos: arquivo .env'

@@ -14,7 +14,7 @@ O agente não retreina o modelo. Ele consulta seus documentos a cada pergunta, t
 
 ```mermaid
 flowchart TD
-    A[Chat com login] --> B[Limpa o texto e mascara dados]
+    A[Chat com a conta do n8n] --> B[Limpa o texto e mascara dados]
     B --> C{Dentro do limite?}
     C -- não --> Z[Resposta ao cliente]
     C -- sim --> D{Está no cache?}
@@ -92,7 +92,9 @@ Abra o endereço do formulário e entre com `INGESTAO_USER` e `INGESTAO_PASSWORD
 
 ### Conversar
 
-Abra o endereço do chat e entre com `CHAT_USER` e `CHAT_PASSWORD`.
+Abra o endereço do chat. Ele usa a sua conta do n8n: se você já entrou no n8n nesse navegador, o chat abre direto. Para testar sem publicar, use o botão **Open chat** no editor.
+
+**Para atender clientes sem conta no n8n**, mude *Authentication* para *None* no nó **Chat do Cliente** e publique. Assim, qualquer pessoa com o endereço conversa com o agente e gasta seus créditos da OpenAI. O limite de mensagens continua valendo.
 
 ### Ver os chamados
 
@@ -151,7 +153,7 @@ Se trocar o modelo de embeddings, recrie a coleção com o novo tamanho de vetor
 - Quando uma execução falha, o n8n guarda os dados dela, sem máscara, conforme a retenção configurada no n8n.
 - Para uso na internet, coloque o n8n atrás de HTTPS, ajuste `WEBHOOK_URL` e `N8N_EDITOR_BASE_URL` no `docker-compose.yml` e **Allowed Origins** no nó **Chat do Cliente**.
 - Crie sua conta no n8n logo após instalar: a primeira pessoa a abrir a tela vira a dona.
-- O login do chat é único e compartilhado. Ele não identifica cada cliente.
+- O chat não verifica a identidade de quem escreve. Não faça o agente mostrar dados pessoais com base só no que a pessoa diz.
 
 **Nunca envie o `.env` ao GitHub.** Ele já está no `.gitignore`. Se uma senha vazar, troque-a: apagar o arquivo não a remove do histórico do Git.
 
@@ -200,6 +202,7 @@ Para rodar os dois n8n ao mesmo tempo, mude `N8N_PORT` no `.env` antes da primei
 | `port is already allocated` | Outro programa usa a porta. Troque `N8N_PORT`, `MYSQL_PORT`, `QDRANT_PORT` ou `REDIS_PORT` no `.env` e suba de novo. Se mudar a `N8N_PORT` depois da primeira subida, atualize também **Allowed Origins** no nó **Chat do Cliente** |
 | `Access denied` no MySQL | O volume foi criado com outra senha. Veja [Trocar senhas](#manutenção) |
 | Apaguei o workflow e quero de volta | Importe `workflow/agente-atendimento.json` pela tela do n8n e selecione as credenciais nos nós |
+| Chat diz `Authorization is required!` ou `Authorization data is wrong!` | No nó **Chat do Cliente**, mude *Authentication* para *n8n User Auth*, salve e publique |
 | Chat ou formulário dá 404 | Publique o workflow |
 | Chat responde "instabilidade no momento" | Confira a credencial e os créditos da OpenAI. Os detalhes ficam em **Executions**, no n8n, quando a execução falha |
 | Agente diz que não encontrou a resposta | Confira se o documento foi enviado e se o texto dele pode ser selecionado |

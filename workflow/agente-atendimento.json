@@ -14,7 +14,7 @@
       "parameters": {
         "public": true,
         "mode": "hostedChat",
-        "authentication": "basicAuth",
+        "authentication": "n8nUserAuth",
         "initialMessages": "Olá! 👋\nSou o assistente virtual de atendimento. Como posso ajudar?",
         "options": {
           "allowedOrigins": "http://localhost:5678",
@@ -23,12 +23,6 @@
           "title": "Atendimento",
           "subtitle": "Não envie senhas nem dados de cartão.",
           "responseMode": "lastNode"
-        }
-      },
-      "credentials": {
-        "httpBasicAuth": {
-          "id": "agIaLoginChat001",
-          "name": "Agente IA - Login do Chat"
         }
       },
       "webhookId": "dce6b1cc-cc6c-4d8f-bd86-065725b314c4"
@@ -1653,7 +1647,7 @@
         -20
       ],
       "parameters": {
-        "content": "## Comece aqui\n**1. OpenAI:** crie a credencial e selecione nestes 3 nós:\n- Modelo do Filtro\n- Modelo do Agente\n- Embeddings OpenAI\n\n**2. Nó Configurações:** troque `empresa` e `dominios_permitidos`. Links de outros domínios são removidos das respostas.\n\n**3. Ative o workflow** e envie seus documentos pelo formulário do nó **Enviar Documento**.\n\n**4. Converse** pelo nó **Chat do Cliente**.\n\nMySQL, Redis, Qdrant e os dois logins já vêm configurados quando você sobe o projeto pelo Docker Compose.\n\nO agente aprende consultando seus documentos (RAG). O modelo em si não é retreinado.",
+        "content": "## Comece aqui\n**1. OpenAI:** crie a credencial e selecione nestes 3 nós:\n- Modelo do Filtro\n- Modelo do Agente\n- Embeddings OpenAI\n\n**2. Nó Configurações:** troque `empresa` e `dominios_permitidos`. Links de outros domínios são removidos das respostas.\n\n**3. Ative o workflow** e envie seus documentos pelo formulário do nó **Enviar Documento**.\n\n**4. Converse** pelo botão **Open chat**. O chat usa a sua conta do n8n.\n\nMySQL, Redis, Qdrant e o login do formulário já vêm configurados quando você sobe o projeto pelo Docker Compose.\n\nO agente aprende consultando seus documentos (RAG). O modelo em si não é retreinado.",
         "height": 640,
         "width": 440,
         "color": 3

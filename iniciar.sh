@@ -22,4 +22,4 @@ fi
 
 docker compose up -d
 docker compose logs --no-log-prefix --tail 8 n8n-init
-echo "Usuários e senhas do chat e do envio de documentos: arquivo .env"
+echo "Usuário e senha do envio de documentos: arquivo .env"
