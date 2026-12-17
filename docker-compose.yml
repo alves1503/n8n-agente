@@ -1,0 +1,124 @@
+# n8n, MySQL, Qdrant e Redis do agente de atendimento.
+# Primeira vez: ./iniciar.sh (Linux e macOS) ou .\iniciar.cmd (Windows), que também cria o .env.
+# Depois: docker compose up -d
+# As portas só aceitam conexão deste computador.
+name: agente-ia
+
+services:
+  n8n:
+    image: &n8n-imagem n8nio/n8n:2.27.5
+    restart: unless-stopped
+    depends_on:
+      n8n-init: { condition: service_completed_successfully }
+      qdrant-init: { condition: service_completed_successfully }
+      mysql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    environment: &n8n-ambiente
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?defina no .env}
+      N8N_EDITOR_BASE_URL: http://localhost:${N8N_PORT:-5678}
+      WEBHOOK_URL: http://localhost:${N8N_PORT:-5678}/
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      GENERIC_TIMEZONE: America/Sao_Paulo
+      TZ: America/Sao_Paulo
+    ports: ["127.0.0.1:${N8N_PORT:-5678}:5678"]
+    volumes: ["n8n_data:/home/node/.n8n"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1536m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:5678/healthz/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+
+  # Importa credenciais e workflow na primeira vez e encerra.
+  n8n-init:
+    image: *n8n-imagem
+    restart: "no"
+    entrypoint: ["node", "/projeto/importar.mjs"]
+    environment:
+      <<: *n8n-ambiente
+      N8N_PORTA: ${N8N_PORT:-5678}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION}
+      QDRANT_API_KEY: ${QDRANT_API_KEY}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      CHAT_USER: ${CHAT_USER:?defina no .env}
+      CHAT_PASSWORD: ${CHAT_PASSWORD:?defina no .env}
+      INGESTAO_USER: ${INGESTAO_USER:?defina no .env}
+      INGESTAO_PASSWORD: ${INGESTAO_PASSWORD:?defina no .env}
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./docker/n8n/importar.mjs:/projeto/importar.mjs:ro
+      - ./workflow/agente-atendimento.json:/projeto/agente-atendimento.json:ro
+    security_opt: ["no-new-privileges:true"]
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci", "--innodb-buffer-pool-size=128M", "--performance-schema=OFF", "--local-infile=0"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?defina no .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?defina no .env}
+      # Nomes próprios de propósito: com MYSQL_USER a imagem daria todas as permissões ao usuário
+      MYSQL_APP_USER: ${MYSQL_USER:?defina no .env}
+      MYSQL_APP_PASSWORD: ${MYSQL_PASSWORD:?defina no .env}
+      TZ: America/Sao_Paulo
+    ports: ["127.0.0.1:${MYSQL_PORT:-3306}:3306"]
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql:/docker-entrypoint-initdb.d:ro
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 640m
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysql -h127.0.0.1 -uroot -e 'SELECT 1' >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  qdrant:
+    image: qdrant/qdrant:v1.18.3
+    restart: unless-stopped
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?defina no .env}
+      QDRANT__TELEMETRY_DISABLED: "true"
+    ports: ["127.0.0.1:${QDRANT_PORT:-6333}:6333"]
+    volumes: ["qdrant_data:/qdrant/storage"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 768m
+
+  # Cria a coleção vetorial, se não existir, e encerra.
+  qdrant-init:
+    image: curlimages/curl:8.11.1
+    restart: "no"
+    depends_on: [qdrant]
+    environment:
+      QDRANT_API_KEY: ${QDRANT_API_KEY}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:?defina no .env}
+    volumes: ["./docker/qdrant/criar-colecao.sh:/criar-colecao.sh:ro"]
+    entrypoint: ["sh", "/criar-colecao.sh"]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly yes --maxmemory 128mb --maxmemory-policy volatile-lru"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?defina no .env}
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    ports: ["127.0.0.1:${REDIS_PORT:-6379}:6379"]
+    volumes: ["redis_data:/data"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 192m
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  n8n_data:
+  mysql_data:
+  qdrant_data:
+  redis_data:

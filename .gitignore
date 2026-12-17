@@ -1,0 +1,21 @@
+# Segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credenciais*.json
+credentials*.json
+
+# Dados e sistema
+*.sqlite
+*.sql.gz
+backup*.sql
+backup*/
+node_modules/
+.n8n/
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

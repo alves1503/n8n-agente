@@ -1,0 +1,8 @@
+* text=auto
+# Rodam em contêineres ou em Linux e quebram com CRLF
+*.sh text eol=lf
+*.sql text eol=lf
+*.mjs text eol=lf
+.env.example text eol=lf
+# O Windows espera CRLF
+*.cmd text eol=crlf
